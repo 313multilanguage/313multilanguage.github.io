@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#eef2fb">
+<meta name="color-scheme" content="light only">
+<title>Apprendre le français · یادگیری فرانسوی</title>
+<style>
+  :root{
+    color-scheme: light only;
+    --bleu:#0b2a6b; --bleu2:#1b4fb8; --rouge:#d7263d;
+    --cream:#fbf7ef; --card:#ffffff; --ink:#132036; --muted:#6a7488;
+    --ring:#1b4fb8; --ok:#1f9d6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,#eef2fb 0%,var(--cream) 100%);
+    color:var(--ink); min-height:100vh;
+    padding:16px 14px 140px; max-width:760px;margin:0 auto;
+  }
+  header{text-align:center;padding:14px 6px 8px;}
+  header h1{
+    margin:0;font-size:1.55rem;line-height:1.2;
+    background:linear-gradient(90deg,var(--bleu),var(--rouge));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-weight:800;letter-spacing:.3px;
+  }
+  .sub{margin:6px 0 0;font-size:.95rem;color:var(--muted);}
+  .fa{direction:rtl;font-size:1.02rem;color:#3a4a66;margin-top:12px;line-height:1.9;
+     background:#fff;border:1px solid #e7ecf6;border-radius:14px;padding:14px 16px;}
+  .fa b{color:var(--bleu);}
+  h2{display:flex;align-items:center;gap:10px;font-size:1.1rem;margin:28px 2px 14px;color:var(--bleu);}
+  h2 .fa-label{direction:rtl;color:var(--muted);font-weight:500;font-size:.92rem;}
+  h2::before{content:"";width:8px;height:24px;border-radius:4px;background:linear-gradient(var(--bleu),var(--rouge));}
+
+  .grid{display:grid;gap:10px;}
+  .alpha{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));}
+  .accents{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));}
+
+  .tile{
+    background:var(--card);border:1px solid #e7ecf6;border-radius:16px;
+    padding:14px 6px 11px;text-align:center;cursor:pointer;user-select:none;
+    box-shadow:0 2px 6px rgba(18,32,54,.05);
+    transition:transform .08s,box-shadow .15s,border-color .15s;
+    display:flex;flex-direction:column;align-items:center;gap:5px;min-height:72px;justify-content:center;
+  }
+  .tile .big{font-size:2rem;font-weight:800;line-height:1;color:var(--ink);}
+  .tile .say{font-size:.74rem;color:var(--muted);letter-spacing:.2px;}
+  .tile:active{transform:scale(.93);}
+  .tile.playing{border-color:var(--ring);box-shadow:0 0 0 3px rgba(27,79,184,.18);}
+  .tile.playing .big{color:var(--bleu2);}
+  .tile.err{border-color:#ffd9a8;background:#fff8ef;}
+
+  .words{display:grid;gap:12px;grid-template-columns:1fr;}
+  .word{
+    background:var(--card);border:1px solid #e7ecf6;border-radius:16px;
+    padding:12px 14px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 2px 6px rgba(18,32,54,.05);
+  }
+  .word .fr{min-width:0;font-size:1.22rem;font-weight:700;color:var(--ink);}
+  .word>.fr{flex:1;}
+  .word .fa-m{direction:rtl;font-size:.9rem;color:var(--muted);margin-top:2px;}
+  .btn{
+    flex:none;border:none;cursor:pointer;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:0 14px;height:48px;font-size:.95rem;font-weight:700;user-select:none;
+    transition:transform .08s,filter .15s;
+  }
+  .btn:active{transform:scale(.94);}
+  .btn.fr-btn{width:56px;background:linear-gradient(140deg,var(--bleu),var(--bleu2));color:#fff;}
+  .btn.fr-btn svg{width:20px;height:20px;fill:#fff;}
+  .btn.fr-btn.emo{width:50px;}
+  .btn.fr-btn.emo span{font-size:1.35rem;line-height:1;}
+  .emo-m{color:var(--bleu2);font-weight:800;}
+  .emo-f{color:#c2185b;font-weight:800;}
+  .emo-one{font-weight:800;color:var(--ink);}
+  .word .fr .emo-sep{color:var(--muted);font-weight:500;margin:0 4px;}
+  .btn.fa-btn{direction:rtl;background:#eef2fb;color:var(--bleu);border:1px solid #d8e1f4;}
+  .btn.fa-btn svg{width:18px;height:18px;fill:var(--bleu);}
+  .btn.playing{filter:brightness(1.1);box-shadow:0 0 0 3px rgba(27,79,184,.25);}
+
+  /* color swatch inside a row */
+  .swatch{width:40px;height:40px;border-radius:10px;flex:none;border:1px solid rgba(0,0,0,.14);}
+  .word .left{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
+    border-top:1px solid #e3e9f5;padding:12px 14px;
+  }
+  .bar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;flex-wrap:wrap;}
+  .bar .lbl{color:var(--muted);font-size:.9rem;font-weight:600;}
+  .speeds{display:flex;gap:8px;}
+  .spd{
+    border:1px solid #d8e1f4;background:#eef2fb;color:var(--bleu);
+    border-radius:999px;padding:9px 16px;font-size:.98rem;font-weight:700;cursor:pointer;user-select:none;
+  }
+  .spd.on{background:var(--bleu);color:#fff;border-color:var(--bleu);}
+
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:40;
+    direction:rtl;background:#8a5a12;color:#fff;border-radius:12px;padding:10px 16px;
+    font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center;
+  }
+  .toast.show{opacity:.96;}
+  footer{direction:rtl;text-align:center;color:var(--muted);font-size:.8rem;margin-top:30px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Apprendre le français 🇫🇷</h1>
+  <p class="sub">L'alphabet &amp; les mots essentiels</p>
+  <div class="fa">
+    <b>یادگیری الفبای فرانسوی با صدا</b><br>
+    روی هر حرف بزنید تا تلفظش را بشنوید. برای کلمه‌ها دکمه‌ی آبی <b>تلفظ فرانسوی</b> و دکمه‌ی روشن <b>معنی فارسی</b> را می‌شنوانَد.
+    سرعتِ صدا را از پایینِ صفحه روی <b>۱</b>، <b>۰٫۷</b> یا <b>۰٫۵</b> بگذارید.
+  </div>
+</header>
+
+<h2>A – Z <span class="fa-label">الفبای اصلی</span></h2>
+<div class="grid alpha" id="alpha"></div>
+
+<h2>Caractères spéciaux <span class="fa-label">حروف و نشانه‌های ویژه</span></h2>
+<div class="grid accents" id="accents"></div>
+
+<h2>Mots essentiels <span class="fa-label">کلمات پایه — فرانسوی و معنی فارسی</span></h2>
+<div class="words" id="words"></div>
+
+<h2>Nombres 1 – 100 <span class="fa-label">اعداد ۱ تا ۱۰۰</span></h2>
+<div class="grid alpha" id="numbers"></div>
+
+<h2>Émotions <span class="fa-label">احساسات — چه حسی داری؟ 👩 زن · 👨 مرد</span></h2>
+<div class="words" id="emotions"></div>
+
+<h2>Les couleurs <span class="fa-label">رنگ‌ها — فرانسوی و معنی فارسی</span></h2>
+<div class="words" id="colors"></div>
+
+<h2>Les sons <span class="fa-label">حرف‌های ترکیبی — صدای هر کدام</span></h2>
+<div class="grid accents" id="sons"></div>
+
+<footer>313 Multilanguage · Fait avec ❤</footer>
+
+<div class="bar">
+  <div class="bar-inner">
+    <span class="lbl">سرعتِ تلفظ:</span>
+    <div class="speeds" id="speeds">
+      <span class="spd on" data-rate="1">۱ (عادی)</span>
+      <span class="spd" data-rate="0.7">۰٫۷</span>
+      <span class="spd" data-rate="0.5">۰٫۵ (آهسته)</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // آدرس پایه‌ی صداها روی گیت‌هاب (GitHub Pages).
+  var AUDIO_BASE = "https://raw.githubusercontent.com/313multilanguage/313multilanguage.github.io/main/french/audio";
+
+  // ---- data (باید دقیقاً با generate_voices.py یکی بماند) ----
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+  var accents = [
+    {ch:"É", id:"s01", ex:"été"},   {ch:"È", id:"s02", ex:"très"},
+    {ch:"Ê", id:"s03", ex:"être"},  {ch:"Ë", id:"s04", ex:"Noël"},
+    {ch:"À", id:"s05", ex:"voilà"}, {ch:"Â", id:"s06", ex:"âge"},
+    {ch:"Î", id:"s07", ex:"île"},   {ch:"Ï", id:"s08", ex:"maïs"},
+    {ch:"Ô", id:"s09", ex:"hôtel"}, {ch:"Ù", id:"s10", ex:"où"},
+    {ch:"Û", id:"s11", ex:"sûr"},   {ch:"Ü", id:"s12", ex:"aigüe"},
+    {ch:"Ç", id:"s13", ex:"ça"},    {ch:"Œ", id:"s14", ex:"cœur"},
+    {ch:"Æ", id:"s15", ex:"cætera"}
+  ];
+
+  var words = [
+    {id:"w01", fr:"Bonjour",         fa:"سلام / روز بخیر"},
+    {id:"w02", fr:"Salut",           fa:"سلام (خودمانی)"},
+    {id:"w03", fr:"Bonsoir",         fa:"عصر بخیر"},
+    {id:"w04", fr:"Bonne nuit",      fa:"شب بخیر (موقع خواب)"},
+    {id:"w05", fr:"Au revoir",       fa:"خداحافظ"},
+    {id:"w06", fr:"À bientôt",       fa:"به‌زودی می‌بینمت"},
+    {id:"w07", fr:"Merci",           fa:"تشکر"},
+    {id:"w08", fr:"Merci beaucoup",  fa:"خیلی ممنون"},
+    {id:"w09", fr:"De rien",         fa:"خواهش می‌کنم"},
+    {id:"w10", fr:"S'il vous plaît", fa:"لطفاً (رسمی)"},
+    {id:"w11", fr:"Oui",             fa:"بله"},
+    {id:"w12", fr:"Non",             fa:"نه"},
+    {id:"w13", fr:"Excusez-moi",     fa:"ببخشید"},
+    {id:"w14", fr:"Pardon",          fa:"ببخشید / عذر می‌خواهم"},
+    {id:"w15", fr:"Comment ça va ?", fa:"حالت چطور است؟"},
+    {id:"w16", fr:"Ça va bien",      fa:"خوبم"},
+    {id:"w17", fr:"Je m'appelle…",   fa:"اسم من ... است"},
+    {id:"w18", fr:"Enchanté",        fa:"از آشنایی خوشوقتم"},
+    {id:"w19", fr:"S'il te plaît",   fa:"لطفاً (خودمانی)"},
+    {id:"w20", fr:"À demain",        fa:"تا فردا"}
+  ];
+
+  // ---- audio engine ----
+  var rate = 1;
+  var audio = new Audio();
+  audio.preload = "none";
+  var currentEl = null;
+  var cache = {};
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  function clearPlaying(){
+    if(currentEl){ currentEl.classList.remove("playing","err"); currentEl = null; }
+  }
+
+  function play(url, el){
+    try{ audio.pause(); }catch(e){}
+    clearPlaying();
+    currentEl = el;
+    if(el) el.classList.add("playing");
+    audio.src = url;
+    audio.playbackRate = rate;
+    if("preservesPitch" in audio) audio.preservesPitch = true;
+    if("mozPreservesPitch" in audio) audio.mozPreservesPitch = true;
+    if("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+    var p = audio.play();
+    if(p && p.catch){ p.catch(function(){ /* ignored: handled by onerror */ }); }
+  }
+  audio.addEventListener("ended", clearPlaying);
+  audio.addEventListener("error", function(){
+    if(currentEl){ currentEl.classList.remove("playing"); currentEl.classList.add("err"); }
+    toast("صدا هنوز روی گیت‌هاب بارگذاری نشده (یا اینترنت وصل نیست).");
+    setTimeout(clearPlaying, 1200);
+  });
+
+  // ---- build: alphabet ----
+  var alphaBox = document.getElementById("alpha");
+  letters.forEach(function(L){
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<span class="big">'+L+'</span>';
+    d.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+L+".mp3", d); });
+    alphaBox.appendChild(d);
+  });
+
+  // ---- build: accents ----
+  var accBox = document.getElementById("accents");
+  accents.forEach(function(a){
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<span class="big">'+a.ch+'</span><span class="say">'+a.ex+'</span>';
+    d.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+a.id+".mp3", d); });
+    accBox.appendChild(d);
+  });
+
+  // ---- build: words ----
+  var playSvg = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var earSvg  = '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6 1.5 1.5 0 0 0 3 0 3 3 0 1 1 3 3c-1.7 0-3 1.3-3 3v1a1.5 1.5 0 0 0 3 0v-1c0-.2.8-.5 1.4-.8A6 6 0 0 0 12 3zm-1.5 15.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z"/></svg>';
+  var wordBox = document.getElementById("words");
+  words.forEach(function(w){
+    var row = document.createElement("div");
+    row.className = "word";
+
+    var label = document.createElement("span");
+    label.className = "fr";
+    label.textContent = w.fr;
+
+    var frBtn = document.createElement("button");
+    frBtn.className = "btn fr-btn";
+    frBtn.setAttribute("aria-label","تلفظ فرانسوی");
+    frBtn.innerHTML = playSvg;
+    frBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+w.id+".mp3", frBtn); });
+
+    var faBtn = document.createElement("button");
+    faBtn.className = "btn fa-btn";
+    faBtn.innerHTML = earSvg + '<span>معنی</span>';
+    faBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fa/"+w.id+".mp3", faBtn); });
+
+    row.appendChild(label);
+    row.appendChild(faBtn);
+    row.appendChild(frBtn);
+    wordBox.appendChild(row);
+  });
+
+  // ---- build: numbers 1..100 ----
+  var numBox = document.getElementById("numbers");
+  for(var n=1; n<=100; n++){
+    (function(i){
+      var id = "n" + String(i).padStart(3,"0");
+      var d = document.createElement("div");
+      d.className = "tile";
+      d.innerHTML = '<span class="big">'+i+'</span>';
+      d.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+id+".mp3", d); });
+      numBox.appendChild(d);
+    })(n);
+  }
+
+  // ---- build: emotions ----
+  var emotions = [
+    {id:"e01", pre:"Je suis ", m:"content",   f:"contente",  fa:"خوشحال"},
+    {id:"e02", pre:"Je suis ", m:"heureux",   f:"heureuse",  fa:"خوشحال و خوشبخت"},
+    {id:"e03", pre:"Je suis ", m:"amoureux",  f:"amoureuse", fa:"عاشق"},
+    {id:"e04", pre:"Je suis ", m:"malade",    f:null,        fa:"مریض"},
+    {id:"e05", pre:"Je suis ", m:"fatigué",   f:"fatiguée",  fa:"خسته"},
+    {id:"e06", pre:"Je suis ", m:"rigolo",    f:"rigolote",  fa:"بامزه / شوخ"},
+    {id:"e07", pre:"Je suis ", m:"triste",    f:null,        fa:"ناراحت / غمگین"},
+    {id:"e08", pre:"Je suis ", m:"inquiet",   f:"inquiète",  fa:"نگران"},
+    {id:"e09", pre:"Je suis ", m:"fâché",     f:"fâchée",    fa:"عصبانی"},
+    {id:"e10", pre:"",         m:"J'ai peur", f:null,        fa:"می‌ترسم"}
+  ];
+  var emoBox = document.getElementById("emotions");
+  emotions.forEach(function(e){
+    var g = (e.f !== null);
+    var row = document.createElement("div");
+    row.className = "word";
+    var left = document.createElement("span");
+    left.className = "left";
+    var phrase;
+    if(g){
+      phrase = e.pre
+        + '<span class="emo-m">'+e.m+'</span>'
+        + '<span class="emo-sep">/</span>'
+        + '<span class="emo-f">'+e.f+'</span>';
+    } else {
+      phrase = e.pre + '<span class="emo-one">'+e.m+'</span>';
+    }
+    left.innerHTML = '<span class="fr">'+phrase+'</span><span class="fa-m">'+e.fa+'</span>';
+    row.appendChild(left);
+
+    var faBtn = document.createElement("button");
+    faBtn.className = "btn fa-btn";
+    faBtn.innerHTML = earSvg + '<span>معنی</span>';
+    faBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fa/"+e.id+".mp3", faBtn); });
+    row.appendChild(faBtn);
+
+    if(g){
+      var wBtn = document.createElement("button");
+      wBtn.className = "btn fr-btn emo";
+      wBtn.setAttribute("aria-label","زن");
+      wBtn.innerHTML = '<span>👩</span>';
+      wBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+e.id+"f.mp3", wBtn); });
+      row.appendChild(wBtn);
+
+      var mBtn = document.createElement("button");
+      mBtn.className = "btn fr-btn emo";
+      mBtn.setAttribute("aria-label","مرد");
+      mBtn.innerHTML = '<span>👨</span>';
+      mBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+e.id+"m.mp3", mBtn); });
+      row.appendChild(mBtn);
+    } else {
+      var pBtn = document.createElement("button");
+      pBtn.className = "btn fr-btn";
+      pBtn.setAttribute("aria-label","تلفظ فرانسوی");
+      pBtn.innerHTML = playSvg;
+      pBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+e.id+".mp3", pBtn); });
+      row.appendChild(pBtn);
+    }
+    emoBox.appendChild(row);
+  });
+
+  // ---- build: colors ----
+  var colors = [
+    {id:"c01", fr:"rouge",         fa:"قرمز",          c:"#e53935"},
+    {id:"c13", fr:"rouge brique",  fa:"آجری",          c:"#a53a2a"},
+    {id:"c14", fr:"bordeaux",      fa:"زرشکی",         c:"#7b1e2b"},
+    {id:"c02", fr:"orange",        fa:"نارنجی",        c:"#fb8c00"},
+    {id:"c15", fr:"orange brûlé",  fa:"نارنجی سوخته",  c:"#d84315"},
+    {id:"c03", fr:"jaune",         fa:"زرد",           c:"#fdd835"},
+    {id:"c16", fr:"jaune moutarde",fa:"خردلی",         c:"#c9a227"},
+    {id:"c04", fr:"vert",          fa:"سبز",           c:"#43a047"},
+    {id:"c17", fr:"vert clair",    fa:"سبز روشن",      c:"#8bc34a"},
+    {id:"c18", fr:"vert foncé",    fa:"سبز تیره",      c:"#2e7d32"},
+    {id:"c19", fr:"vert olive",    fa:"زیتونی",        c:"#808000"},
+    {id:"c20", fr:"turquoise",     fa:"فیروزه‌ای",      c:"#26c6da"},
+    {id:"c05", fr:"bleu",          fa:"آبی",           c:"#1e88e5"},
+    {id:"c21", fr:"bleu clair",    fa:"آبی روشن",      c:"#64b5f6"},
+    {id:"c22", fr:"bleu foncé",    fa:"آبی تیره",      c:"#1a237e"},
+    {id:"c23", fr:"bleu marine",   fa:"سرمه‌ای",        c:"#0d1b4c"},
+    {id:"c06", fr:"violet",        fa:"بنفش",          c:"#8e24aa"},
+    {id:"c24", fr:"mauve",         fa:"یاسی",          c:"#b39ddb"},
+    {id:"c25", fr:"violet foncé",  fa:"بنفش تیره",     c:"#4527a0"},
+    {id:"c07", fr:"rose",          fa:"صورتی",         c:"#ec407a"},
+    {id:"c26", fr:"rose clair",    fa:"صورتی روشن",    c:"#f8bbd0"},
+    {id:"c27", fr:"magenta",       fa:"سرخابی",        c:"#c2185b"},
+    {id:"c28", fr:"saumon",        fa:"هلویی",         c:"#ffab91"},
+    {id:"c08", fr:"marron",        fa:"قهوه‌ای",        c:"#6d4c41"},
+    {id:"c12", fr:"beige",         fa:"بژ",            c:"#d9c9a3"},
+    {id:"c09", fr:"gris",          fa:"خاکستری",       c:"#9e9e9e"},
+    {id:"c29", fr:"gris clair",    fa:"خاکستری روشن",  c:"#cfd8dc"},
+    {id:"c10", fr:"noir",          fa:"مشکی",          c:"#212121"},
+    {id:"c11", fr:"blanc",         fa:"سفید",          c:"#ffffff"}
+  ];
+  var colBox = document.getElementById("colors");
+  colors.forEach(function(c){
+    var row = document.createElement("div");
+    row.className = "word";
+
+    var sw = document.createElement("span");
+    sw.className = "swatch";
+    sw.style.background = c.c;
+
+    var left = document.createElement("span");
+    left.className = "left";
+    left.innerHTML = '<span class="fr">'+c.fr+'</span><span class="fa-m">'+c.fa+'</span>';
+
+    var faBtn = document.createElement("button");
+    faBtn.className = "btn fa-btn";
+    faBtn.innerHTML = earSvg + '<span>معنی</span>';
+    faBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fa/"+c.id+".mp3", faBtn); });
+
+    var frBtn = document.createElement("button");
+    frBtn.className = "btn fr-btn";
+    frBtn.setAttribute("aria-label","تلفظ فرانسوی");
+    frBtn.innerHTML = playSvg;
+    frBtn.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+c.id+".mp3", frBtn); });
+
+    row.appendChild(sw);
+    row.appendChild(left);
+    row.appendChild(faBtn);
+    row.appendChild(frBtn);
+    colBox.appendChild(row);
+  });
+
+  // ---- build: sons (graphèmes) ----
+  var sons = [
+    {id:"gr01", g:"ch",  ex:"chat"},    {id:"gr02", g:"ph",  ex:"photo"},
+    {id:"gr03", g:"gn",  ex:"montagne"},{id:"gr04", g:"ou",  ex:"loup"},
+    {id:"gr05", g:"oi",  ex:"roi"},     {id:"gr06", g:"au",  ex:"auto"},
+    {id:"gr07", g:"eau", ex:"eau"},     {id:"gr08", g:"eu",  ex:"feu"},
+    {id:"gr09", g:"ai",  ex:"maison"},  {id:"gr10", g:"ei",  ex:"neige"},
+    {id:"gr11", g:"an",  ex:"enfant"},  {id:"gr12", g:"en",  ex:"vent"},
+    {id:"gr13", g:"on",  ex:"mouton"},  {id:"gr14", g:"in",  ex:"lapin"},
+    {id:"gr15", g:"un",  ex:"brun"},    {id:"gr16", g:"ain", ex:"pain"},
+    {id:"gr17", g:"ill", ex:"fille"},   {id:"gr18", g:"qu",  ex:"qui"}
+  ];
+  var sonBox = document.getElementById("sons");
+  sons.forEach(function(s){
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<span class="big">'+s.g+'</span><span class="say">'+s.ex+'</span>';
+    d.addEventListener("click", function(){ play(AUDIO_BASE+"/fr/"+s.id+".mp3", d); });
+    sonBox.appendChild(d);
+  });
+
+  // ---- speed selector ----
+  var speeds = document.getElementById("speeds");
+  speeds.addEventListener("click", function(e){
+    var t = e.target.closest(".spd");
+    if(!t) return;
+    rate = parseFloat(t.getAttribute("data-rate"));
+    [].forEach.call(speeds.querySelectorAll(".spd"), function(s){ s.classList.remove("on"); });
+    t.classList.add("on");
+    audio.playbackRate = rate;
+  });
+})();
+</script>
+</body>
+</html>
